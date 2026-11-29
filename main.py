@@ -23,6 +23,15 @@ from src.search_space import SearchSpace, describe        # noqa: E402
 from src.train import Trainer                             # noqa: E402
 
 
+# Load in config, create output folder, copy config.yaml there for reproducibility
+config_path = sys.argv[1] if len(sys.argv) > 1 else "config.yaml"
+cfg = yaml.safe_load(open(config_path))
+out = Path("results") / time.strftime("%Y%m%d-%H%M%S")
+out.mkdir(parents=True)
+shutil.copy(config_path, out / "config.yaml")             # keep the exact settings with the results
+print("JAX backend:", jax.default_backend())
+data = load_data(cfg["dataset"])
+
 def search_all(cfg, space, trainer):
     """Steps 1 + 2: every (budget, method, seed) search returns one winner."""
     run, runs = cfg["run"], []

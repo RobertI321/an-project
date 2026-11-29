@@ -4,8 +4,12 @@ If networks are selected only by their accuracy after a **short** training budge
 networks that learn fast? Compares GA, MAP-Elites, Optuna TPE and random search.
 
 ```
-config.yaml          ALL settings: run size (test / quick / full), search space, baselines, metrics
-main.py              runs everything: search -> pick winners -> retrain -> save + report
+config.yaml        all settings (quick run; full-run values in comments)
+config_test.yaml   tiny test run, like TEST_RUN in the notebook
+main.py            runs everything: search -> retrain winners -> report
+job.sh             Slurm job for Rocket: runs main.py on a GPU
+jupyter.sh         Slurm job for Rocket: Jupyter on a GPU node
+ROCKET.md          how to connect to Rocket, run jobs + notebooks, Slurm cheat sheet
 src/
   config.py          reads config.yaml
   data.py            Fashion-MNIST: download once (data/), scale to [0,1], 50k/10k split
@@ -22,28 +26,19 @@ run_notebook.sh      Rocket: run the notebook on a GPU
 
 ## Run
 
+**On Rocket (recommended):** see [ROCKET.md](ROCKET.md).
+
+**Locally / anywhere else:**
 ```bash
 pip install -r requirements.txt
-python main.py --mode test       # a few minutes, checks everything works
-python main.py --mode full       # the real experiment (GPU, ~3 h)
+python main.py                    # uses config.yaml
+python main.py config_test.yaml   # quick check that everything works
 ```
-On Rocket: `sbatch job.sh test` / `sbatch job.sh full` (see [ROCKET.md](ROCKET.md)).
+Real runs need a GPU (plain `jax` is CPU-only; on a Linux GPU machine also run `pip install -U "jax[cuda12]"`).
 
-## Results
-
-Each run creates `results/<date>_<mode>/`:
-
-| file | what |
-|---|---|
-| `summary.md` | **read this first**: what was tested, how, results + verdicts in plain language |
-| `figures/` | learning curves, early speed (H1), speed vs final accuracy (H2), search progress, diversity (H1b) |
-| `networks.csv` | every retrained network: hyperparameters, speed, accuracy (opens in Excel) |
-| `diversity.csv`, `tests.csv` | diversity per search, all statistical tests |
-| `results.json` | all raw data, same format as the team notebook -> set `LOAD_RESULTS` there to analyse in Colab |
-| `results.pkl` | same data for Python |
-| `config.yaml` | exact settings of the run |
+Results land in `results/<date-time>/`: `report.txt`, `figures.png`, `results.pkl` and a copy of the config.
 
 ## Notes
-- Budgets are counted in **training images**, not steps, so batch size doesn't change how much data a network gets.
-- Every network sees the same images in the same order; only the starting weights differ (seeds).
-- Same seeds as the team notebook (retraining seeds 500+), so both give the same numbers.
+- Training budgets are counted in **images seen**, not steps, so batch size doesn't change how much data a network gets.
+- Every network sees the same images in the same order (`DATA_SEED` in `src/train.py`); only the starting weights differ.
+- The data is downloaded once into `data/` (~30 MB). `data/`, `results/` and `.venv/` are not in git.

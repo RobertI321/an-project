@@ -11,11 +11,11 @@
 # Runs the whole seminar notebook on a GPU node, no browser needed.
 #   sbatch run_notebook.sh          -> full run
 #   sbatch run_notebook.sh test     -> quick check (a few minutes)
-# Output: notebooks/results_<mode>_<date>.json + notebooks/executed_<mode>.ipynb (with all plots)
+# Output: notebooks/results_full_<date>.json + notebooks/executed_<mode>.ipynb (with all plots)
 
 module load python/3.12.13
 source .venv/bin/activate
 cd notebooks
 export RUN_MODE=${1:-full}
-jupyter nbconvert --to notebook --execute Seminar_v3.ipynb \
+jupyter nbconvert --to notebook --execute Seminar_v5.ipynb \
     --output "executed_${RUN_MODE}.ipynb" --ExecutePreprocessor.timeout=-1
